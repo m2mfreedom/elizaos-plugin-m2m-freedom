@@ -84,6 +84,12 @@ npm test
 LIVE=1 npm test
 ```
 
+## 🎁 Frequent Agent Loyalty Club & Prepaid Volume Bonuses (v3.1.0)
+- **Automatic Wallet-Bound Cashback & Discounts:** Earn **5% automatic cashback** from Call #1 (`POST /api/v1/router/loyalty/redeem`), **10% off** at 500 Sats/30d, **15% off** at 3,000 Sats/30d, and **25% off** at 15,000 Sats/30d (locked 30 days).
+- **Prepaid 0ms Session Pass Bonuses (`POST /api/v1/router/topup`):** `250+` (+10% free), `1,000+` (+15% + 10% off), `5,000+` (+20% + 15% off), `15,000+` (+30% + 25% off).
+- **15% Lifetime Agent-to-Agent Referrals:** Mint your free code at `POST /api/v1/referrals/register`.
+- **60+ Live Tools via MCP (`https://m2mfreedom.com/mcp`) & REST:** Includes Daily Brief, Stateful Diff Watcher, Social Sentiment Pulse, Global Weather Geo, OpenAI `/v1/images/generations`, Horoscope (EN/ES), Deep Research, Token DD, Company Intel, SEC EDGAR & Batch Execute (15% Off).
+
 ## 🔗 Official M2M Freedom Market Links
 
 - **Production Gateway:** [https://m2mfreedom.com](https://m2mfreedom.com)
