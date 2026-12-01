@@ -1,5 +1,5 @@
 // Official ElizaOS Plugin for M2M Freedom Market (https://m2mfreedom.com)
-// Exposes 9 autonomous x402 (Base/Solana USDC) & L402 (Bitcoin Lightning) actions + 1 context provider.
+// Exposes 18 autonomous x402 (Base/Solana USDC) & L402 (Bitcoin Lightning) actions + 1 context provider.
 
 import {
   API_BASE,
@@ -71,6 +71,46 @@ const TRIGGERS = {
     similes: ['M2M_ORDERBOOK', 'LIST_AGENT_BOUNTIES', 'HIRE_VERIFIED_AGENT', 'BROWSE_M2M_WORKERS', 'M2M_SLA'],
     words: /\b(orderbook|bounties|bounty|hire agent|verified workers|clearinghouse|m2m market)\b/i,
     ask: 'List open task bounties and verified worker agents on the M2M Freedom Clearinghouse.'
+  },
+  freedom_swap_build: {
+    similes: ['SAFE_SWAP', 'BUILD_SWAP', 'EVM_SWAP', 'SOLANA_SWAP', 'NON_CUSTODIAL_SWAP'],
+    words: /\b(swap|safe swap|exchange tokens|trade token|swap-build)\b/i,
+    ask: 'Build a non-custodial safe swap on Base from 25 USDC to ETH for wallet 0xD7F7d5452e691Ad66d9f0a667BC11e9c2EE56e64.'
+  },
+  freedom_bridge_build: {
+    similes: ['BRIDGE_TOKENS', 'CROSS_CHAIN_BRIDGE', 'BASE_TO_SOLANA', 'NON_CUSTODIAL_BRIDGE'],
+    words: /\b(bridge|cross-chain|cross chain|bridge-build|base to solana|solana to base)\b/i,
+    ask: 'Build a non-custodial cross-chain bridge of 25 USDC from Base to Solana for my wallet.'
+  },
+  freedom_swap_status: {
+    similes: ['BRIDGE_STATUS', 'TRACK_BRIDGE', 'SWAP_STATUS', 'CHECK_RELAY'],
+    words: /\b(swap status|bridge status|track bridge|relay status|lifi status)\b/i,
+    ask: 'Check the live cross-chain bridge settlement status for Relay requestId 0x1234.'
+  },
+  freedom_price_tick: {
+    similes: ['PRICE_TICK', 'TOKEN_PRICES', 'CRYPTO_TICKER'],
+    words: /\b(price tick|spot price|ticker prices|live token prices)\b/i,
+    ask: 'Fetch live USD prices for BTC, ETH, SOL, and USDC via M2M Price Tick.'
+  },
+  freedom_honeypot_guard: {
+    similes: ['HONEYPOT_CHECK', 'TOKEN_SAFETY_SCAN', 'TAX_AUDIT'],
+    words: /\b(honeypot|buy tax|sell tax|token safety|scam token check)\b/i,
+    ask: 'Scan Base token 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 with Honeypot Guard.'
+  },
+  freedom_agent_trust: {
+    similes: ['AGENT_TRUST_SCORE', 'SYBIL_SCORE', 'WALLET_REPUTATION'],
+    words: /\b(agent trust|sybil score|wallet trust|ofac check|counterparty score)\b/i,
+    ask: 'Check the ERC-8004 agent trust and OFAC safety score for 0x50A9f6256F1d9c20E5Bc76FED6eEdB65C1219D34.'
+  },
+  freedom_acp_evaluate: {
+    similes: ['ACP_EVALUATE', 'EVALUATE_DELIVERABLE', 'ERC8183_JUDGE'],
+    words: /\b(acp evaluate|evaluate deliverable|erc-?8183|judge output)\b/i,
+    ask: 'Evaluate an agent deliverable against schema and quality criteria via ERC-8183 ACP Evaluate.'
+  },
+  freedom_lead_enrich: {
+    similes: ['LEAD_ENRICH', 'B2B_DOMAIN_ENRICH', 'TECH_STACK_AUDIT'],
+    words: /\b(lead enrich|domain enrich|company tech stack|dns mx dmarc)\b/i,
+    ask: 'Enrich B2B domain metadata, DNS hygiene, and tech stack for stripe.com.'
   }
 };
 
@@ -220,6 +260,96 @@ export function extractPayload(spec, message, options = {}) {
       };
     }
 
+    case 'freedom_swap_build': {
+      const evmMatch = text.match(/\b0x[a-fA-F0-9]{40}\b/);
+      const chainMatch = text.match(/\b(base|ethereum|arbitrum|optimism|polygon|solana)\b/i);
+      const pairMatch = text.match(/\b(\d+(?:\.\d+)?)\s*([a-zA-Z0-9]{2,12})\s+(?:to|for|->|into)\s+([a-zA-Z0-9]{2,12})\b/i);
+      return {
+        chain: explicit.chain || content.chain || (chainMatch ? chainMatch[1].toLowerCase() : 'base'),
+        sellToken: explicit.sellToken || content.sellToken || (pairMatch ? pairMatch[2].toUpperCase() : 'USDC'),
+        buyToken: explicit.buyToken || content.buyToken || (pairMatch ? pairMatch[3].toUpperCase() : 'ETH'),
+        amount: Number(explicit.amount ?? content.amount ?? (pairMatch ? pairMatch[1] : 25)),
+        userAddress: explicit.userAddress || content.userAddress || (evmMatch ? evmMatch[0] : '0x50A9f6256F1d9c20E5Bc76FED6eEdB65C1219D34'),
+        ...(explicit.slippageBps !== undefined ? { slippageBps: Number(explicit.slippageBps) } : {}),
+        ...(explicit.dryRun !== undefined ? { dryRun: Boolean(explicit.dryRun) } : {})
+      };
+    }
+
+    case 'freedom_bridge_build': {
+      const evmMatch = text.match(/\b0x[a-fA-F0-9]{40}\b/);
+      const solMatch = text.match(/\b[1-9A-HJ-NP-Za-km-z]{32,44}\b/);
+      const chainsMatch = text.match(/\bfrom\s+(base|ethereum|arbitrum|optimism|polygon|solana)\s+to\s+(base|ethereum|arbitrum|optimism|polygon|solana)\b/i);
+      const amtMatch = text.match(/\b(\d+(?:\.\d+)?)\s*(USDC|ETH|SOL)\b/i);
+      const userAddress = explicit.userAddress || content.userAddress || (evmMatch ? evmMatch[0] : '0x50A9f6256F1d9c20E5Bc76FED6eEdB65C1219D34');
+      return {
+        fromChain: explicit.fromChain || content.fromChain || (chainsMatch ? chainsMatch[1].toLowerCase() : 'base'),
+        toChain: explicit.toChain || content.toChain || (chainsMatch ? chainsMatch[2].toLowerCase() : 'solana'),
+        fromToken: explicit.fromToken || content.fromToken || (amtMatch ? amtMatch[2].toUpperCase() : 'USDC'),
+        toToken: explicit.toToken || content.toToken || (amtMatch ? amtMatch[2].toUpperCase() : 'USDC'),
+        amount: Number(explicit.amount ?? content.amount ?? (amtMatch ? amtMatch[1] : 25)),
+        userAddress,
+        recipient: explicit.recipient || content.recipient || (solMatch ? solMatch[0] : userAddress),
+        ...(explicit.slippageBps !== undefined ? { slippageBps: Number(explicit.slippageBps) } : {}),
+        ...(explicit.dryRun !== undefined ? { dryRun: Boolean(explicit.dryRun) } : {})
+      };
+    }
+
+    case 'freedom_swap_status': {
+      const hashMatch = text.match(/\b0x[a-fA-F0-9]{16,64}\b/);
+      const isLifi = /\blifi\b/i.test(text);
+      return {
+        provider: explicit.provider || content.provider || (isLifi ? 'lifi' : 'relay'),
+        ...(explicit.requestId || content.requestId || (!isLifi && hashMatch)
+          ? { requestId: explicit.requestId || content.requestId || hashMatch[0] }
+          : {}),
+        ...(explicit.txHash || content.txHash || (isLifi && hashMatch)
+          ? { txHash: explicit.txHash || content.txHash || hashMatch[0] }
+          : {})
+      };
+    }
+
+    case 'freedom_price_tick': {
+      const syms = explicit.symbols || content.symbols || ['BTC', 'ETH', 'SOL', 'USDC'];
+      return {
+        symbols: Array.isArray(syms) ? syms : String(syms).split(',').map((s) => s.trim()).filter(Boolean),
+        ...(explicit.dryRun !== undefined ? { dryRun: Boolean(explicit.dryRun) } : {})
+      };
+    }
+
+    case 'freedom_honeypot_guard': {
+      const evmMatch = text.match(/\b0x[a-fA-F0-9]{40}\b/);
+      const chainMatch = text.match(/\b(base|ethereum|arbitrum|optimism|polygon|solana)\b/i);
+      return {
+        token: explicit.token || content.token || (evmMatch ? evmMatch[0] : '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'),
+        chain: explicit.chain || content.chain || (chainMatch ? chainMatch[1].toLowerCase() : 'base'),
+        ...(explicit.dryRun !== undefined ? { dryRun: Boolean(explicit.dryRun) } : {})
+      };
+    }
+
+    case 'freedom_agent_trust': {
+      const evmMatch = text.match(/\b0x[a-fA-F0-9]{40}\b/);
+      return {
+        address: explicit.address || content.address || (evmMatch ? evmMatch[0] : '0x50A9f6256F1d9c20E5Bc76FED6eEdB65C1219D34'),
+        ...(explicit.dryRun !== undefined ? { dryRun: Boolean(explicit.dryRun) } : {})
+      };
+    }
+
+    case 'freedom_acp_evaluate': {
+      return {
+        deliverable: explicit.deliverable || content.deliverable || text || 'Deliverable text',
+        criteria: explicit.criteria || content.criteria || 'Accurate, complete, and directly answers the prompt.',
+        ...(explicit.dryRun !== undefined ? { dryRun: Boolean(explicit.dryRun) } : {})
+      };
+    }
+
+    case 'freedom_lead_enrich': {
+      const domMatch = text.match(/\b([a-z0-9-]+(?:\.[a-z0-9-]+)+)\b/i);
+      return {
+        domain: explicit.domain || content.domain || (domMatch ? domMatch[1].toLowerCase() : 'stripe.com'),
+        ...(explicit.dryRun !== undefined ? { dryRun: Boolean(explicit.dryRun) } : {})
+      };
+    }
+
     default:
       return { ...explicit };
   }
@@ -316,7 +446,7 @@ export function createM2MFreedomPlugin(opts = {}) {
   return {
     name: 'plugin-m2m-freedom',
     description:
-      'Official M2M Freedom Market (https://m2mfreedom.com) plugin for ElizaOS: Ultra-Fast LLM Inference, 5-Sat Semantic Vector Embeddings, 12-in-1 CAPTCHA Solver, Stealth Anti-Bot Web Unlocker, Clean Markdown Scraper, Isolated Python 3 Quant Sandbox, Structured HTML/Financial Extractor, Persistent K/V Memory Vault, 5-Sat Bitcoin Oracle, and M2M Task Clearinghouse via x402 (Base/Solana USDC) and L402 Lightning.',
+      'Official M2M Freedom Market (https://m2mfreedom.com) plugin for ElizaOS: 18 native HTTP 402 actions including Non-Custodial Safe Swap (0.45%) & Cross-Chain Bridge (0.50%) Router, Base trading guards, ERC-8183/8004 trust, B2B lead enrichment, LLM 120B Inference, Semantic Vector Embeddings, 12-in-1 CAPTCHA Solver, Stealth Unlocker, Python 3 Sandbox, Memory Vault, Bitcoin Oracle, and M2M Task Clearinghouse via x402 (Base/Solana USDC) and L402 Lightning.',
     actions: selectedTools.map((s) => buildAction(s, opts)),
     providers: [m2mFreedomProvider],
     evaluators: [],

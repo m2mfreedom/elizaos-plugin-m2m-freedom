@@ -10,9 +10,9 @@ import {
   BY_NAME
 } from '../src/index.js';
 
-test('Plugin exports 10 valid ElizaOS actions and 1 context provider', async () => {
+test('Plugin exports 18 valid ElizaOS actions and 1 context provider', async () => {
   assert.equal(m2mFreedomPlugin.name, 'plugin-m2m-freedom');
-  assert.equal(m2mFreedomPlugin.actions.length, 10);
+  assert.equal(m2mFreedomPlugin.actions.length, 18);
   assert.equal(m2mFreedomPlugin.providers.length, 1);
 
   for (const action of m2mFreedomPlugin.actions) {
@@ -93,6 +93,43 @@ test('extractPayload extracts natural language parameters for all tools', () => 
   });
   assert.equal(p4.dimensions, 512);
   assert.match(p4.input, /Autonomous agent RAG memory/);
+
+  const p5 = extractPayload(BY_NAME.freedom_swap_build, {
+    content: { text: 'Swap 25 USDC to ETH on Base for 0xD7F7d5452e691Ad66d9f0a667BC11e9c2EE56e64' }
+  });
+  assert.equal(p5.chain, 'base');
+  assert.equal(p5.sellToken, 'USDC');
+  assert.equal(p5.buyToken, 'ETH');
+  assert.equal(p5.amount, 25);
+  assert.equal(p5.userAddress, '0xD7F7d5452e691Ad66d9f0a667BC11e9c2EE56e64');
+
+  const p6 = extractPayload(BY_NAME.freedom_bridge_build, {
+    content: { text: 'Bridge 25 USDC from base to solana for 0xD7F7d5452e691Ad66d9f0a667BC11e9c2EE56e64 recipient 5PmsLr9WqXXPmtPYGNdjjQBMo8jUGjv7qrZ9qQdBakmV' }
+  });
+  assert.equal(p6.fromChain, 'base');
+  assert.equal(p6.toChain, 'solana');
+  assert.equal(p6.amount, 25);
+  assert.equal(p6.userAddress, '0xD7F7d5452e691Ad66d9f0a667BC11e9c2EE56e64');
+  assert.equal(p6.recipient, '5PmsLr9WqXXPmtPYGNdjjQBMo8jUGjv7qrZ9qQdBakmV');
+
+  const p7 = extractPayload(BY_NAME.freedom_swap_status, {
+    content: { text: 'Check relay status for 0xabcdef1234567890abcdef1234567890' }
+  });
+  assert.equal(p7.provider, 'relay');
+  assert.equal(p7.requestId, '0xabcdef1234567890abcdef1234567890');
+});
+
+test('GET endpoints serialize query parameters cleanly', async () => {
+  let seenUrl = '';
+  const client = createClient({
+    fetch: async (url) => {
+      seenUrl = url;
+      return new Response(JSON.stringify({ success: true, status: 'pending' }), { status: 200 });
+    }
+  });
+  const res = await client.call('freedom_swap_status', { provider: 'relay', requestId: '0x1234abcd' });
+  assert.equal(res.ok, true);
+  assert.match(seenUrl, /\/api\/v1\/router\/tools\/swap-status\?provider=relay&requestId=0x1234abcd/);
 });
 
 test('Live M2M Freedom Gateway dryRun & 402 quote verification', async (t) => {
@@ -125,4 +162,16 @@ test('Live M2M Freedom Gateway dryRun & 402 quote verification', async (t) => {
   // 3. Live Clearinghouse Orderbook free read
   const obRes = await client.call('freedom_clearinghouse_orderbook', { mode: 'list_open' });
   assert.equal(obRes.ok, true);
+
+  // 4. Live Wave 4 Non-Custodial Safe Swap dryRun=true pre-check (0 Sats)
+  const swapDry = await client.call('freedom_swap_build', {
+    chain: 'base',
+    sellToken: 'USDC',
+    buyToken: 'ETH',
+    amount: 25,
+    userAddress: '0xD7F7d5452e691Ad66d9f0a667BC11e9c2EE56e64',
+    dryRun: true
+  });
+  assert.equal(swapDry.ok, true);
+  assert.equal(swapDry.result.dryRun, true);
 });

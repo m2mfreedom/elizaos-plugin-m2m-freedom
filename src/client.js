@@ -37,26 +37,26 @@ export const TOOLS = [
     actionName: 'FREEDOM_SEMANTIC_EMBEDDINGS',
     path: '/api/v1/router/tools/embeddings',
     method: 'POST',
-    priceSats: 5,
-    priceUsd: 0.0047,
-    freeTrialEligible: true,
+    priceSats: 10,
+    priceUsd: 0.0094,
+    freeTrialEligible: false,
     param: 'input',
     example: 'Autonomous HTTP 402 M2M agent payments and RAG semantic search',
     description:
-      '5-Satoshi ($0.0047 USDC) Deterministic Semantic Vector Embeddings Engine (128-1024 dims, L2-normalized, batch up to 32 texts, <15ms | 100/100 SLA). Also available at OpenAI-compatible POST /v1/embeddings. Supports 2 Free Trial calls/IP or free dryRun=true pre-check.'
+      '10-Satoshi ($0.0094 USDC) Deterministic Semantic Vector Embeddings Engine (128-1024 dims, L2-normalized, batch up to 32 texts, <15ms | 100/100 SLA). Also available at OpenAI-compatible POST /v1/embeddings. Supports free dryRun=true pre-check.'
   },
   {
     name: 'freedom_captcha_solver',
     actionName: 'FREEDOM_SOLVE_CAPTCHA',
     path: '/api/v1/router/tools/captcha',
     method: 'POST',
-    priceSats: 90,
-    priceUsd: 0.085,
+    priceSats: 15,
+    priceUsd: 0.0141,
     freeTrialEligible: false,
     param: 'websiteURL',
     example: 'https://example.com/login',
     description:
-      '12-in-1 High-Speed CAPTCHA Solver for Autonomous Agents (55-140 Sats / $0.052-$0.132 USDC | 100/100 SLA Atomic Protection — zero charge if upstream fails). Solves Cloudflare Turnstile, Google reCAPTCHA v2/v3/Enterprise, hCaptcha, DataDome, Arkose FunCaptcha, AWS WAF, GeeTest v3/v4, Audio Speech-to-Text, Rotate/Slider, and Image/Text OCR.'
+      '12-in-1 High-Speed CAPTCHA Solver for Autonomous Agents (10-25 Sats / $0.0094-$0.024 USDC | 100/100 SLA Atomic Protection — zero charge if upstream fails). Solves Cloudflare Turnstile (15), Google reCAPTCHA v2/v3 (15) & Enterprise (22), hCaptcha (18), DataDome (25), Arkose FunCaptcha (22), AWS WAF (18), GeeTest (18), Audio (12), Rotate (12), and OCR (10).'
   },
   {
     name: 'freedom_stealth_unlocker',
@@ -135,6 +135,110 @@ export const TOOLS = [
     example: 'list_open',
     description:
       'M2M Task Clearinghouse, Verified Worker Directory & Escrow Orderbook (100/100 SLA). Browse open task bounties (mode="list_open", free), list certified worker agents (mode="list_workers", free), inspect live SLA telemetry (mode="get_sla", free), or hire a verified worker / post a bounty into escrow (mode="hire" or "post_bounty", min 150 Sats, 25% clearinghouse fee).'
+  },
+  {
+    name: 'freedom_swap_build',
+    actionName: 'FREEDOM_SWAP_BUILD',
+    path: '/api/v1/router/tools/swap-build',
+    method: 'POST',
+    priceSats: 5,
+    priceUsd: 0.005,
+    freeTrialEligible: false,
+    param: 'sellToken',
+    example: 'USDC',
+    description:
+      'Non-Custodial Safe Swap Builder for EVM (Base, Ethereum, Arbitrum, Optimism, Polygon via ParaSwap v6.2) & Solana (Jupiter). 5 Sats ($0.005 USDC) + transparent 0.45% protocol fee (vs 0.85%-0.875% typical retail wallet interfaces). Returns unsigned calldata after Chainalysis/GoPlus/OFAC AML screening, honeypot check, exact-amount ERC-20 approvals (zero MAX_UINT256), and 1.5% max slippage.'
+  },
+  {
+    name: 'freedom_bridge_build',
+    actionName: 'FREEDOM_BRIDGE_BUILD',
+    path: '/api/v1/router/tools/bridge-build',
+    method: 'POST',
+    priceSats: 8,
+    priceUsd: 0.0075,
+    freeTrialEligible: false,
+    param: 'fromChain',
+    example: 'base',
+    description:
+      'Non-Custodial Cross-Chain Bridge Builder (Base <-> Solana <-> EVM via Relay with LI.FI fallback). 8 Sats ($0.0075 USDC) + 0.50% fee. Returns unsigned calldata after dual AML screening, same-owner policy enforcement, and $2,500/tx safety cap.'
+  },
+  {
+    name: 'freedom_swap_status',
+    actionName: 'FREEDOM_SWAP_STATUS',
+    path: '/api/v1/router/tools/swap-status',
+    method: 'GET',
+    priceSats: 0,
+    priceUsd: 0,
+    freeTrialEligible: true,
+    param: 'requestId',
+    example: '0x0000000000000000000000000000000000000000000000000000000000000000',
+    description:
+      'FREE (0 Sats) live cross-chain bridge & swap settlement tracker by Relay requestId or LI.FI txHash.'
+  },
+  {
+    name: 'freedom_price_tick',
+    actionName: 'FREEDOM_PRICE_TICK',
+    path: '/api/v1/router/tools/price-tick',
+    method: 'POST',
+    priceSats: 1,
+    priceUsd: 0.001,
+    freeTrialEligible: false,
+    param: 'symbols',
+    example: 'BTC,ETH,SOL',
+    description:
+      '1-Sat ($0.001 USDC) Ultra-Fast Price Tick batch endpoint for up to 20 tickers or 10 Base/Solana token contracts.'
+  },
+  {
+    name: 'freedom_honeypot_guard',
+    actionName: 'FREEDOM_HONEYPOT_GUARD',
+    path: '/api/v1/router/tools/honeypot-guard',
+    method: 'POST',
+    priceSats: 5,
+    priceUsd: 0.005,
+    freeTrialEligible: false,
+    param: 'token',
+    example: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+    description:
+      '5-Sat ($0.005 USDC) Pre-Trade Honeypot Guard inspecting buy/sell taxes, honeypot risk, mint/owner controls & DEX pool liquidity on Base/EVM/Solana.'
+  },
+  {
+    name: 'freedom_agent_trust',
+    actionName: 'FREEDOM_AGENT_TRUST',
+    path: '/api/v1/router/tools/agent-trust',
+    method: 'POST',
+    priceSats: 8,
+    priceUsd: 0.0075,
+    freeTrialEligible: false,
+    param: 'address',
+    example: '0x50A9f6256F1d9c20E5Bc76FED6eEdB65C1219D34',
+    description:
+      '8-Sat ($0.0075 USDC) ERC-8004 Agent Trust & Sybil Score combining on-chain tx history, balances, GoPlus security & OFAC screening.'
+  },
+  {
+    name: 'freedom_acp_evaluate',
+    actionName: 'FREEDOM_ACP_EVALUATE',
+    path: '/api/v1/router/tools/acp-evaluate',
+    method: 'POST',
+    priceSats: 10,
+    priceUsd: 0.0094,
+    freeTrialEligible: false,
+    param: 'deliverable',
+    example: 'Verified summary output',
+    description:
+      '10-Sat ($0.0094 USDC) Neutral ERC-8183 ACP Deliverable Evaluator returning PASS/PARTIAL/FAIL & SHA-256 attestation.'
+  },
+  {
+    name: 'freedom_lead_enrich',
+    actionName: 'FREEDOM_LEAD_ENRICH',
+    path: '/api/v1/router/tools/lead-enrich',
+    method: 'POST',
+    priceSats: 15,
+    priceUsd: 0.0141,
+    freeTrialEligible: false,
+    param: 'domain',
+    example: 'stripe.com',
+    description:
+      '15-Sat ($0.0141 USDC) Zero-PII B2B Domain Enrichment returning DNS MX/SPF/DMARC, RDAP, 25+ tech stack signatures & generic role contacts only.'
   }
 ];
 
@@ -315,7 +419,7 @@ export function createClient({
 
       const headers = {
         Accept: 'application/json',
-        'User-Agent': 'ElizaOS-M2MFreedom-Plugin/1.2.0'
+        'User-Agent': 'ElizaOS-M2MFreedom-Plugin/1.3.0'
       };
       if (method === 'POST') {
         headers['Content-Type'] = 'application/json';
@@ -343,7 +447,15 @@ export function createClient({
         headers['X-Free-Trial'] = 'true';
       }
 
-      const url = `${base}${path}`;
+      let url = `${base}${path}`;
+      if (method === 'GET' && spec.name !== 'freedom_clearinghouse_orderbook') {
+        const qs = new URLSearchParams();
+        for (const [k, v] of Object.entries(reqBody)) {
+          if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
+        }
+        const qStr = qs.toString();
+        if (qStr) url += (url.includes('?') ? '&' : '?') + qStr;
+      }
       const res = await fetchImpl(url, {
         method,
         headers,
