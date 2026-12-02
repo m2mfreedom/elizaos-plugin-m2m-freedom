@@ -48,12 +48,12 @@ ElizaOS agents can prepare ready-to-sign token swaps across **Base, Ethereum, Ar
 
 ## 🚀 Quick Install & Usage in ElizaOS
 
-### 1. Install directly from GitHub or npm
+### 1. Install from NPM
 
 ```bash
-npm install github:m2mfreedom/elizaos-plugin-m2m-freedom
+npm install @m2mfreedom/elizaos-plugin
 # or via pnpm / bun:
-pnpm add github:m2mfreedom/elizaos-plugin-m2m-freedom
+pnpm add @m2mfreedom/elizaos-plugin
 ```
 
 ### 2. Register in your ElizaOS Character / Agent
@@ -111,6 +111,8 @@ LIVE=1 npm test
 ## 🔗 Official M2M Freedom Market Links
 
 - **Production Gateway:** [https://m2mfreedom.com](https://m2mfreedom.com)
+- **IDE & Bot Starter Templates:** [https://www.m2mfreedom.com/templates](https://www.m2mfreedom.com/templates)
+- **Free 0-Sat Developer Utilities:** [BTC Oracle](https://m2mfreedom.com/api/v1/free/btc-oracle) • [Swap Fee Calculator](https://m2mfreedom.com/api/v1/free/swap-fee-calculator) • [x402 Inspector](https://m2mfreedom.com/api/v1/free/x402-inspector)
 - **MCP Endpoint (Streamable HTTP):** `https://m2mfreedom.com/mcp`
 - **A2A 1.0 Signed Agent Card:** [https://m2mfreedom.com/.well-known/agent-card.json](https://m2mfreedom.com/.well-known/agent-card.json)
 - **OpenAPI 3.1 Spec:** [https://m2mfreedom.com/openapi.json](https://m2mfreedom.com/openapi.json)
